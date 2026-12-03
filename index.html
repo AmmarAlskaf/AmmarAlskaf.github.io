@@ -183,6 +183,15 @@
         .project-gallery img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; border: 1px solid var(--glass-border); transition: 0.3s; cursor: zoom-in; }
         .project-gallery img:hover { border-color: var(--glow); transform: scale(1.05); }
 
+        /* Featured project: Sales Intelligence Platform */
+        .featured-badge { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; color: #10b981; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; align-self: flex-start; }
+        .project-card.featured { border-color: rgba(59,130,246,0.3); box-shadow: 0 0 40px rgba(59,130,246,0.08); }
+        .featured-hero { width: 100%; border-radius: 8px; border: 1px solid var(--glass-border); cursor: zoom-in; transition: 0.3s; }
+        .featured-hero:hover { border-color: var(--glow); }
+        .case-btn { display: inline-flex; align-items: center; gap: 8px; margin: 0 10px 10px 0; padding: 8px 15px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; text-decoration: none; color: #fff; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.45); transition: 0.3s; }
+        .case-btn:hover { background: var(--glow); box-shadow: 0 0 20px rgba(59,130,246,0.4); }
+        body[dir="rtl"] .case-btn { margin: 0 0 10px 10px; }
+
         /* Scroll Animations */
         .reveal-fade { opacity: 0; transition: opacity 0.8s ease-out; }
         .reveal-fade.active { opacity: 1; }
@@ -453,6 +462,58 @@
             <h2 class="section-title tr" data-en="Analytical Projects & Dashboards" data-ar="المشاريع واللوحات التحليلية" style="text-align: center;">Analytical Projects & Dashboards</h2>
             <div class="grid">
                 
+                <!-- Featured Project: Sales Intelligence Platform -->
+                <div class="glass-card project-card featured hover-target">
+                    <div class="project-info">
+                        <span class="featured-badge tr" data-en="★ Featured · In production" data-ar="★ مشروع مميز · شغّال فعلياً">★ Featured · In production</span>
+                        <h3 class="tr" data-en="Sales Intelligence Platform" data-ar="منصة ذكاء المبيعات">Sales Intelligence Platform</h3>
+                        <span class="role-highlight tr" data-en="Role: Solo Full-Stack Developer & Data Analyst" data-ar="الدور: مطور شامل ومحلل بيانات (مشروع فردي)">Role: Solo Full-Stack Developer & Data Analyst</span>
+
+                        <div class="privacy-note tr" data-en="🔒 Privacy Note: All screenshots come from the platform's built-in demo mode with a fictional company and fully synthetic data. Code and UI are the real production system." data-ar="🔒 ملاحظة الخصوصية: كل اللقطات من وضع الديمو المدمج بالمنصة، بشركة وهمية وبيانات وهمية بالكامل. الكود والواجهة هما النظام الفعلي.">
+                            🔒 Privacy Note: All screenshots come from the platform's built-in demo mode with a fictional company and fully synthetic data. Code and UI are the real production system.
+                        </div>
+
+                        <p class="tr" data-en="An end-to-end sales analytics platform that syncs live from the company's SQL Server ERP and turns raw records into role-based dashboards, daily target tracking, one-click PowerPoint reports and an assistant that answers questions in everyday Arabic." data-ar="منصة تحليلات مبيعات متكاملة بتسحب مباشرة من قاعدة SQL Server لنظام الشركة، وبتحوّل السجلات الخام للوحات تحكم حسب الصلاحيات، متابعة يومية للأهداف، تقارير PowerPoint بضغطة، ومساعد بيجاوب على الأسئلة بالعامية.">
+                            An end-to-end sales analytics platform that syncs live from the company's SQL Server ERP and turns raw records into role-based dashboards, daily target tracking, one-click PowerPoint reports and an assistant that answers questions in everyday Arabic.
+                        </p>
+
+                        <div>
+                            <a class="case-btn hover-target" href="projects/sales-intelligence/"><span class="tr" data-en="View Full Case Study →" data-ar="عرض دراسة الحالة كاملة ←">View Full Case Study →</span></a>
+                        </div>
+
+                        <button class="details-btn hover-target tr-btn" onclick="toggleDetails(this)">
+                            <span class="btn-text tr" data-en="View Technical Details" data-ar="عرض التفاصيل التقنية">View Technical Details</span><span class="arrow">▼</span>
+                        </button>
+                        <div class="details-content">
+                            <h4 style="color:#fff; margin-bottom:10px; font-size:0.95rem;" class="tr" data-en="Key Features:" data-ar="الميزات الرئيسية:">Key Features:</h4>
+                            <ul class="custom-bullets">
+                                <li class="tr" data-en="Live Data Pipeline: Direct SQL Server sync plus Excel targets, with Arabic name normalisation and unit conversion (boxes / kg / tonnes)." data-ar="مسار بيانات حي: سحب مباشر من SQL Server مع أهداف Excel، وتوحيد الأسماء العربية وتحويل الوحدات (صندوق / كغ / طن).">Live Data Pipeline: Direct SQL Server sync plus Excel targets, with Arabic name normalisation and unit conversion (boxes / kg / tonnes).</li>
+                                <li class="tr" data-en="Daily Target Pacing: Working-day aware run-rates, end-of-month forecasts and alerts for big customers who stop buying." data-ar="متابعة يومية للأهداف: مسار حسب أيام العمل، توقع آخر الشهر، وتنبيه عن الزبائن الكبار يلي وقفوا.">Daily Target Pacing: Working-day aware run-rates, end-of-month forecasts and alerts for big customers who stop buying.</li>
+                                <li class="tr" data-en="Arabic Sales Assistant: Custom dialect-aware parser with an optional local LLM; every number is computed from the data, never generated." data-ar="مساعد مبيعات بالعربي: محلّل خاص بيفهم اللهجة مع نموذج لغوي محلي اختياري؛ كل رقم محسوب من البيانات وما بينولّد.">Arabic Sales Assistant: Custom dialect-aware parser with an optional local LLM; every number is computed from the data, never generated.</li>
+                                <li class="tr" data-en="Advanced Analytics: Interactive geo map, market basket analysis, churn and opportunity finder, team performance by role." data-ar="تحليلات متقدمة: خريطة جغرافية تفاعلية، تحليل سلة المشتريات، كشف التسرب والفرص، وأداء الفريق حسب الدور.">Advanced Analytics: Interactive geo map, market basket analysis, churn and opportunity finder, team performance by role.</li>
+                                <li class="tr" data-en="Security: scrypt hashing, CSRF, rate limiting, 7 user roles with brand-level data scoping, Ed25519-signed licensing." data-ar="الأمان: تجزئة scrypt، حماية CSRF، تحديد المحاولات، 7 أدوار مع تقييد البيانات حسب البراند، وترخيص موقّع Ed25519.">Security: scrypt hashing, CSRF, rate limiting, 7 user roles with brand-level data scoping, Ed25519-signed licensing.</li>
+                            </ul>
+                            <h4 style="color:#fff; margin:15px 0 10px; font-size:0.95rem;" class="tr" data-en="Tech Stack:" data-ar="التقنيات المستخدمة:">Tech Stack:</h4>
+                            <ul class="custom-bullets">
+                                <li class="tr" data-en="Backend: Python (Flask, Waitress), SQLite, SQL Server" data-ar="الخلفية: بايثون (Flask, Waitress)، SQLite، SQL Server">Backend: Python (Flask, Waitress), SQLite, SQL Server</li>
+                                <li class="tr" data-en="Data &amp; Reports: Pandas, NumPy, Plotly, python-pptx, XlsxWriter" data-ar="البيانات والتقارير: Pandas, NumPy, Plotly, python-pptx, XlsxWriter">Data &amp; Reports: Pandas, NumPy, Plotly, python-pptx, XlsxWriter</li>
+                                <li class="tr" data-en="Frontend: Responsive RTL UI, installable PWA; tested with pytest on GitHub Actions" data-ar="الواجهة: واجهة RTL متجاوبة، تطبيق PWA؛ اختبارات pytest على GitHub Actions">Frontend: Responsive RTL UI, installable PWA; tested with pytest on GitHub Actions</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="project-visuals">
+                        <img class="featured-hero click-to-zoom" src="projects/sales-intelligence/img/02-dashboard.jpg" loading="lazy" alt="Sales Intelligence Platform dashboard (demo data)">
+                        <div class="project-gallery">
+                            <img src="projects/sales-intelligence/img/03b-dash-map.jpg" loading="lazy" class="click-to-zoom" alt="Geo sales map (demo data)">
+                            <img src="projects/sales-intelligence/img/04-monitor.jpg" loading="lazy" class="click-to-zoom" alt="Month monitor (demo data)">
+                            <img src="projects/sales-intelligence/img/07-assistant.jpg" loading="lazy" class="click-to-zoom" alt="Arabic sales assistant (demo data)">
+                            <img src="projects/sales-intelligence/img/05-team.jpg" loading="lazy" class="click-to-zoom" alt="Team performance (demo data)">
+                            <img src="projects/sales-intelligence/img/09-basket.jpg" loading="lazy" class="click-to-zoom" alt="Market basket analysis (demo data)">
+                            <img src="projects/sales-intelligence/img/12-mobile.jpg" loading="lazy" class="click-to-zoom" alt="Mobile PWA (demo data)">
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Project 1 -->
                 <div class="glass-card project-card hover-target">
                     <div class="project-info">
