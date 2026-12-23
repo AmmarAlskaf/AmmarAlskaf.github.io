@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Management System | Ammar Alskaf</title>
+    <meta name="description" content="Case study: a maintenance management system built with Django and React, with an interactive site map, approval workflows, purchasing, preventive maintenance and analytics. Try the live demo with fully fictional data.">
+    <meta property="og:title" content="Maintenance Management System | Ammar Alskaf">
+    <meta property="og:description" content="From fault report to closed job on an interactive plant map. Django, React. Live demo with fictional data.">
+    <meta property="og:image" content="https://ammaralskaf.github.io/projects/maintenance-system/img/og.jpg">
+    <meta property="og:type" content="article">
+    <meta name="theme-color" content="#050505">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;500&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --glass: rgba(255,255,255,0.03);
+            --border: rgba(255,255,255,0.08);
+            --glow: #22b3c4;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --text: #e2e8f0;
+            --muted: #8492a6;
+            --font-en: 'Inter', sans-serif;
+            --font-ar: 'Tajawal', sans-serif;
+            --mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; background: var(--bg); }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-en); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        body[dir="rtl"] { font-family: var(--font-ar); }
+        a { color: inherit; }
+        img { max-width: 100%; height: auto; display: block; }
+
+        .bg-glow { position: fixed; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(34,179,196,0.13) 0%, transparent 70%); top: -25%; left: -15%; z-index: -1; filter: blur(60px); pointer-events: none; }
+        .bg-glow-2 { position: fixed; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%); bottom: -20%; right: -10%; z-index: -1; filter: blur(60px); pointer-events: none; }
+
+        .container { width: min(1200px, 100% - 32px); margin: 0 auto; }
+        section { padding: 70px 0; }
+
+        /* Top bar */
+        .topbar { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(5,5,5,0.7); border-bottom: 1px solid var(--border); }
+        .topbar .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
+        .back { text-decoration: none; color: var(--muted); font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; transition: color .2s; }
+        .back:hover { color: #fff; }
+        body[dir="rtl"] .back .arr { transform: scaleX(-1); }
+        .lang-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 8px 16px; border-radius: 30px; font: 600 0.85rem var(--font-en); cursor: pointer; transition: .25s; }
+        .lang-btn:hover { background: var(--glow); border-color: var(--glow); }
+
+        /* Hero */
+        .hero { padding: 70px 0 40px; text-align: center; }
+        .eyebrow { font-family: var(--mono); color: var(--glow); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; }
+        body[dir="rtl"] .eyebrow { font-family: var(--font-ar); letter-spacing: 0; font-size: 0.95rem; }
+        h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.1; margin: 14px 0 18px; font-weight: 800; letter-spacing: -1px; background: linear-gradient(180deg, #fff 30%, #9bd9e2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        body[dir="rtl"] h1 { letter-spacing: 0; line-height: 1.35; }
+        .lead { max-width: 760px; margin: 0 auto; color: #a1a1aa; font-size: clamp(1rem, 2.5vw, 1.15rem); }
+        .pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 26px; }
+        .pill { font-family: var(--mono); font-size: 0.78rem; padding: 6px 14px; border-radius: 30px; border: 1px solid var(--border); background: var(--glass); color: #cbd5e1; }
+        .privacy { max-width: 760px; margin: 28px auto 0; font-size: 0.88rem; color: var(--amber); background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.25); padding: 12px 16px; border-radius: 10px; }
+
+        .hero-shot { margin-top: 46px; position: relative; }
+        .frame { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 40px 120px rgba(34,179,196,0.18), 0 20px 60px rgba(0,0,0,0.6); background: #0b0b0b; }
+        .frame .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #111; border-bottom: 1px solid rgba(255,255,255,0.06); direction: ltr; }
+        .frame .dot { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+        .frame .url { margin-left: 10px; font-family: var(--mono); font-size: 0.7rem; color: #6b7280; }
+        .zoom { cursor: zoom-in; }
+
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+        .stat { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+        .stat b { display: block; font-size: 2rem; color: #fff; font-weight: 800; font-family: var(--font-en); direction: ltr; unicode-bidi: isolate; }
+        .stat span { color: var(--muted); font-size: 0.85rem; }
+
+        .section-title { font-size: clamp(1.5rem, 4vw, 2.1rem); color: #fff; margin: 0 0 10px; font-weight: 700; }
+        .section-sub { color: var(--muted); margin: 0 0 34px; max-width: 720px; }
+
+        /* Problem / solution */
+        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .card { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 24px; transition: border-color .3s, transform .3s; }
+        .card:hover { border-color: rgba(34,179,196,0.4); }
+        .card h3 { margin: 0 0 8px; color: #fff; font-size: 1.05rem; }
+        .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+        .tag { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+        .tag.red { color: #f87171; background: rgba(248,113,113,0.1); }
+        .tag.green { color: var(--green); background: rgba(16,185,129,0.1); }
+
+        /* Showcase */
+        .showcase { display: grid; gap: 56px; }
+        .feature { display: grid; grid-template-columns: 1.35fr 1fr; gap: 36px; align-items: center; }
+        .feature:nth-child(even) { grid-template-columns: 1fr 1.35fr; }
+        .feature:nth-child(even) .media { order: 2; }
+        .feature .media img { border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 24px 60px rgba(0,0,0,0.55); transition: transform .35s, border-color .35s; }
+        .feature .media img:hover { transform: translateY(-4px); border-color: rgba(34,179,196,0.5); }
+        .feature .num { font-family: var(--mono); color: var(--glow); font-size: 0.8rem; }
+        .feature h3 { color: #fff; font-size: 1.35rem; margin: 6px 0 10px; }
+        .feature p { color: #a1a1aa; margin: 0 0 14px; }
+        ul.ticks { list-style: none; padding: 0; margin: 0; }
+        ul.ticks li { position: relative; padding-inline-start: 22px; margin-bottom: 7px; color: #d1d5db; font-size: 0.92rem; }
+        ul.ticks li::before { content: '▹'; position: absolute; inset-inline-start: 0; color: var(--glow); font-weight: 700; }
+
+        /* Gallery */
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+        .gallery figure { margin: 0; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color .3s; }
+        .gallery figure:hover { border-color: rgba(34,179,196,0.45); }
+        .gallery img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+        .gallery figcaption { padding: 10px 14px; font-size: 0.85rem; color: #cbd5e1; }
+
+        /* Architecture */
+        .arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; position: relative; }
+        .layer { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; }
+        .layer h4 { margin: 0 0 4px; color: #fff; font-size: 1rem; }
+        .layer .k { font-family: var(--mono); font-size: 0.72rem; color: var(--glow); }
+        .layer ul { margin: 12px 0 0; padding: 0; list-style: none; }
+        .layer li { font-size: 0.85rem; color: #cbd5e1; padding: 6px 0; border-top: 1px dashed rgba(255,255,255,0.07); }
+        .layer:not(:last-child)::after { content: '→'; position: absolute; top: 50%; inset-inline-end: -14px; transform: translate(50%, -50%); color: var(--glow); font-size: 1.1rem; z-index: 2; }
+        body[dir="rtl"] .layer:not(:last-child)::after { content: '←'; transform: translate(-50%, -50%); }
+
+        /* Security + stack */
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(34,179,196,0.12); color: var(--glow); margin-bottom: 12px; }
+        .icon svg { width: 20px; height: 20px; }
+
+        .cta { text-align: center; background: linear-gradient(135deg, rgba(34,179,196,0.12), rgba(16,185,129,0.08)); border: 1px solid rgba(34,179,196,0.25); border-radius: 18px; padding: 44px 24px; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; border: 1px solid rgba(34,179,196,0.4); background: rgba(34,179,196,0.12); color: #fff; transition: .25s; margin: 6px; }
+        .btn:hover { background: var(--glow); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34,179,196,0.35); }
+
+        footer { text-align: center; color: #52525b; font-size: 0.8rem; padding: 30px 0 50px; }
+
+        /* Lightbox */
+        .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; cursor: zoom-out; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
+        .lightbox .close { position: absolute; top: 16px; inset-inline-end: 20px; font-size: 2rem; color: #fff; background: none; border: 0; cursor: pointer; }
+
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+        .reveal.in { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+        @media (max-width: 900px) {
+            .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 18px; }
+            .feature:nth-child(even) .media { order: 0; }
+            .arch { grid-template-columns: 1fr 1fr; }
+            .layer::after { display: none; }
+            .grid3 { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            section { padding: 48px 0; }
+            .two, .grid3, .arch { grid-template-columns: 1fr; }
+            .hero { padding-top: 44px; }
+            .frame .bar { display: none; }
+        }
+        .btn.main { background: var(--glow); color: #04181c; border-color: var(--glow); }
+        .btn.main:hover { background: #5fd0dc; }
+        .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+        .flow li { background: var(--glass); border: 1px solid var(--border); border-top: 3px solid var(--glow); border-radius: 12px; padding: 16px; }
+        .flow b { display: block; color: #fff; margin-bottom: 4px; }
+        .flow span { color: var(--muted); font-size: 0.86rem; }
+        @media (max-width: 1000px) { .flow { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 600px) { .flow { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body dir="ltr">
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <nav class="topbar">
+        <div class="container">
+            <a class="back" href="../../"><span class="arr">←</span> <span class="tr" data-en="Back to portfolio" data-ar="العودة للملف الشخصي">Back to portfolio</span></a>
+            <button class="lang-btn" id="lang-btn" type="button">AR / العربية</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="eyebrow tr" data-en="Case Study · Live Demo" data-ar="دراسة حالة · ديمو تفاعلي">Case Study · Live Demo</div>
+            <h1 class="tr" data-en="Maintenance Management System" data-ar="نظام إدارة الصيانة">Maintenance Management System</h1>
+            <p class="lead tr" data-en="A web system that follows every fault from the first report to the closed job: review, repair, spare parts, purchase approvals and preventive maintenance, all on a clickable map of the plant. Built for an industrial company and running on its own network." data-ar="نظام ويب بيتابع كل عطل من أول بلاغ لحد إغلاق الطلب: مراجعة، تصليح، قطع غيار، موافقات شراء، وصيانة دورية، وكلها على خريطة تفاعلية للمعمل. مبني لشركة صناعية وشغّال على شبكتها الداخلية.">A web system that follows every fault from the first report to the closed job: review, repair, spare parts, purchase approvals and preventive maintenance, all on a clickable map of the plant. Built for an industrial company and running on its own network.</p>
+            <div style="margin-top:26px">
+                <a class="btn main" href="demo/index.html"><span class="tr" data-en="Open the live demo" data-ar="جرّب الديمو">Open the live demo</span></a>
+            </div>
+            <div class="pills">
+                <span class="pill">Python</span><span class="pill">Django</span><span class="pill">React</span><span class="pill">Vite</span><span class="pill">SVG</span>
+                <span class="pill">SQLite</span><span class="pill">SQL Server</span><span class="pill">Nginx</span>
+            </div>
+            <div class="privacy tr" data-en="🔒 Privacy note: the demo company, Orvanta Pharma, does not exist. Its people, suppliers, buildings, machines and all figures are fictional. The interface and workflows come from the real system." data-ar="🔒 ملاحظة الخصوصية: شركة الديمو «أورفانتا فارما» مو موجودة. الأشخاص والموردين والمباني والمكنات وكل الأرقام وهمية. الواجهة ومسارات العمل من النظام الحقيقي.">🔒 Privacy note: the demo company, Orvanta Pharma, does not exist. Its people, suppliers, buildings, machines and all figures are fictional. The interface and workflows come from the real system.</div>
+
+            <div class="hero-shot reveal">
+                <div class="frame">
+                    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">orvanta / maintenance</span></div>
+                    <img class="zoom" src="img/02-map.jpg" width="1600" height="1000" alt="Interactive site map with live maintenance status (fictional data)">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <div class="container">
+            <div class="stats reveal">
+                <div class="stat"><b>11</b><span class="tr" data-en="user roles" data-ar="دور مستخدم">user roles</span></div>
+                <div class="stat"><b>5</b><span class="tr" data-en="building and floor maps" data-ar="مخططات مباني وطوابق">building and floor maps</span></div>
+                <div class="stat"><b>6</b><span class="tr" data-en="steps from report to close" data-ar="خطوات من البلاغ للإغلاق">steps from report to close</span></div>
+                <div class="stat"><b>4</b><span class="tr" data-en="purchase approval levels" data-ar="مستويات موافقة على الشراء">purchase approval levels</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title reveal tr" data-en="The challenge" data-ar="المشكلة">The challenge</h2>
+            <div class="two">
+                <div class="card reveal">
+                    <span class="tag red tr" data-en="THE NEED" data-ar="الحاجة">THE NEED</span>
+                    <h3 class="tr" data-en="One fault, many people" data-ar="عطل واحد وناس كتير">One fault, many people</h3>
+                    <p class="tr" data-en="A single breakdown passes through production, a reviewer, maintenance, purchasing, finance and management. Each of them needs to know whose turn it is, and each should see only what concerns them." data-ar="العطل الواحد بيمر على الإنتاج والمراجِع والصيانة والمشتريات والمالية والإدارة. كل واحد لازم يعرف الدور عند مين، وما يشوف إلا يلي بيخصّه.">A single breakdown passes through production, a reviewer, maintenance, purchasing, finance and management. Each of them needs to know whose turn it is, and each should see only what concerns them.</p>
+                </div>
+                <div class="card reveal">
+                    <span class="tag green tr" data-en="THE ANSWER" data-ar="الحل">THE ANSWER</span>
+                    <h3 class="tr" data-en="One path everyone can follow" data-ar="مسار واحد واضح للكل">One path everyone can follow</h3>
+                    <p class="tr" data-en="Every request has one owner at each step and a dated log of who did what. People open the system to a short list of their own tasks, while maintenance and management see the whole site." data-ar="كل طلب إله مسؤول واحد بكل خطوة، وسجل بالتاريخ لمين عمل شو. كل شخص بيفتح النظام على قائمة مهامه، والصيانة والإدارة بيشوفوا الموقع كله.">Every request has one owner at each step and a dated log of who did what. People open the system to a short list of their own tasks, while maintenance and management see the whole site.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title reveal tr" data-en="The life of a request" data-ar="رحلة الطلب">The life of a request</h2>
+            <p class="section-sub reveal tr" data-en="You can play every step yourself in the demo by switching roles from the top bar." data-ar="فيك تعمل كل خطوة بنفسك بالديمو، بس بدّل الدور من الشريط يلي فوق.">You can play every step yourself in the demo by switching roles from the top bar.</p>
+            <ol class="flow reveal">
+                <li><b class="tr" data-en="Report" data-ar="البلاغ">Report</b><span class="tr" data-en="Production picks the machine and part" data-ar="الإنتاج بيختار المكنة والقطعة">Production picks the machine and part</span></li>
+                <li><b class="tr" data-en="Review" data-ar="المراجعة">Review</b><span class="tr" data-en="Accept, return or reject with a reason" data-ar="قبول أو إرجاع أو رفض مع السبب">Accept, return or reject with a reason</span></li>
+                <li><b class="tr" data-en="Repair" data-ar="التصليح">Repair</b><span class="tr" data-en="Root cause, downtime, parts and cost" data-ar="السبب والتوقف والقطع والتكلفة">Root cause, downtime, parts and cost</span></li>
+                <li><b class="tr" data-en="Purchase" data-ar="الشراء">Purchase</b><span class="tr" data-en="Only if a part is missing" data-ar="بس إذا في قطعة ناقصة">Only if a part is missing</span></li>
+                <li><b class="tr" data-en="Confirm" data-ar="التأكيد">Confirm</b><span class="tr" data-en="Production confirms the machine runs" data-ar="الإنتاج بيأكد إن المكنة شغّالة">Production confirms the machine runs</span></li>
+                <li><b class="tr" data-en="Close" data-ar="الإغلاق">Close</b><span class="tr" data-en="The reviewer closes, reports update" data-ar="المراجِع بيغلق والتقارير بتتحدّث">The reviewer closes, reports update</span></li>
+            </ol>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title reveal tr" data-en="Inside the system" data-ar="جوّا النظام">Inside the system</h2>
+            <p class="section-sub reveal tr" data-en="Click any screenshot to view it full size." data-ar="اضغط على أي لقطة لتشوفها بالحجم الكامل.">Click any screenshot to view it full size.</p>
+            <div class="showcase">
+                <div class="feature reveal">
+                    <div class="media"><img class="zoom" loading="lazy" src="img/04-floor.jpg" width="1600" height="1000" alt="Floor plan with rooms, desks, cameras and open faults"></div>
+                    <div>
+                        <div class="num">01</div>
+                        <h3 class="tr" data-en="The plant is the menu" data-ar="المعمل نفسه هو القائمة">The plant is the menu</h3>
+                        <p class="tr" data-en="Walk from the site to a building, a floor, a room, then a single part. Colours show faults where they are, and everything is drawn in code as SVG, so it stays sharp and editable." data-ar="بتنتقل من الموقع للمبنى للطابق للغرفة لحد القطعة الوحدة. الألوان بتبيّن العطل بمكانه، والرسم كله SVG بالكود فبيضل واضح وقابل للتعديل.">Walk from the site to a building, a floor, a room, then a single part. Colours show faults where they are, and everything is drawn in code as SVG, so it stays sharp and editable.</p>
+                        <ul class="ticks">
+                            <li class="tr" data-en="Add rooms, machines and cameras from the interface" data-ar="إضافة غرف ومكنات وكاميرات من الواجهة">Add rooms, machines and cameras from the interface</li>
+                            <li class="tr" data-en="A QR code on each machine opens its page" data-ar="رمز QR لكل مكنة بيفتح صفحتها">A QR code on each machine opens its page</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature reveal">
+                    <div class="media"><img class="zoom" loading="lazy" src="img/07-machine.jpg" width="1600" height="1000" alt="Machine page with parts, faults, MTBF and MTTR"></div>
+                    <div>
+                        <div class="num">02</div>
+                        <h3 class="tr" data-en="Every machine keeps its history" data-ar="كل مكنة إلها تاريخها">Every machine keeps its history</h3>
+                        <p class="tr" data-en="Faults, downtime, cost, MTBF and MTTR per machine and per part, with the next preventive job beside them." data-ar="الأعطال وساعات التوقف والتكلفة وMTBF وMTTR لكل مكنة ولكل قطعة، وجنبها أقرب صيانة دورية.">Faults, downtime, cost, MTBF and MTTR per machine and per part, with the next preventive job beside them.</p>
+                        <ul class="ticks">
+                            <li class="tr" data-en="Repeated faults are flagged" data-ar="تنبيه على الأعطال المتكررة">Repeated faults are flagged</li>
+                            <li class="tr" data-en="Spare parts linked to the warehouse balance" data-ar="قطع الغيار مربوطة برصيد المستودع">Spare parts linked to the warehouse balance</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature reveal">
+                    <div class="media"><img class="zoom" loading="lazy" src="img/10-purchase.jpg" width="1600" height="1000" alt="Purchase request with supplier quotes and approvals"></div>
+                    <div>
+                        <div class="num">03</div>
+                        <h3 class="tr" data-en="Purchasing with clear approvals" data-ar="شراء بموافقات واضحة">Purchasing with clear approvals</h3>
+                        <p class="tr" data-en="A missing part becomes a purchase request that moves through operations, purchasing, finance and the general manager. Above a set value, finance and the general manager are always included." data-ar="القطعة الناقصة بتصير طلب شراء بيمر على العمليات والمشتريات والمالية والمدير العام. وفوق قيمة محددة، المالية والمدير العام بيدخلوا تلقائياً.">A missing part becomes a purchase request that moves through operations, purchasing, finance and the general manager. Above a set value, finance and the general manager are always included.</p>
+                        <ul class="ticks">
+                            <li class="tr" data-en="Supplier quotes compared side by side" data-ar="مقارنة عروض الموردين جنب بعض">Supplier quotes compared side by side</li>
+                            <li class="tr" data-en="Invoice attached and exported to PDF" data-ar="إرفاق الفاتورة وتصدير PDF">Invoice attached and exported to PDF</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature reveal">
+                    <div class="media"><img class="zoom" loading="lazy" src="img/11-reports.jpg" width="1600" height="1000" alt="Reports: fault trend, causes, cost and compliance"></div>
+                    <div>
+                        <div class="num">04</div>
+                        <h3 class="tr" data-en="Reports that build themselves" data-ar="تقارير بتتجهز لحالها">Reports that build themselves</h3>
+                        <p class="tr" data-en="Fault trend, root causes, cost by department and preventive compliance come straight from the daily work, with no extra data entry." data-ar="اتجاه الأعطال وأسبابها والتكلفة حسب القسم والالتزام بالصيانة الدورية بتطلع من الشغل اليومي مباشرة، بدون إدخال إضافي.">Fault trend, root causes, cost by department and preventive compliance come straight from the daily work, with no extra data entry.</p>
+                        <ul class="ticks">
+                            <li class="tr" data-en="Compare departments and machines" data-ar="مقارنة الأقسام والمكنات">Compare departments and machines</li>
+                            <li class="tr" data-en="Six months of trends at a glance" data-ar="اتجاه ست أشهر بنظرة وحدة">Six months of trends at a glance</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title reveal tr" data-en="More screens" data-ar="شاشات تانية">More screens</h2>
+            <div class="gallery reveal">
+                <figure><img class="zoom" loading="lazy" src="img/08-requests.jpg" alt="Requests board"><figcaption class="tr" data-en="Requests board" data-ar="لوحة طلبات الصيانة">Requests board</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/09-request.jpg" alt="Request timeline"><figcaption class="tr" data-en="Request timeline" data-ar="مسار الطلب وسجله">Request timeline</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/06-line.jpg" alt="Production line view"><figcaption class="tr" data-en="Production line view" data-ar="عرض خط الإنتاج">Production line view</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/03-labs.jpg" alt="Laboratory floor plan"><figcaption class="tr" data-en="Laboratory floor plan" data-ar="مخطط المختبرات">Laboratory floor plan</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/12-preventive.jpg" alt="Preventive maintenance calendar"><figcaption class="tr" data-en="Preventive maintenance calendar" data-ar="تقويم الصيانة الدورية">Preventive maintenance calendar</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/13-suppliers.jpg" alt="Supplier performance"><figcaption class="tr" data-en="Supplier performance" data-ar="أداء الموردين">Supplier performance</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/14-audit.jpg" alt="Read-only financial audit"><figcaption class="tr" data-en="Read-only financial audit" data-ar="رقابة مالية للاطلاع فقط">Read-only financial audit</figcaption></figure>
+                <figure><img class="zoom" loading="lazy" src="img/15-mobile.jpg" alt="Mobile layout"><figcaption class="tr" data-en="Mobile layout" data-ar="واجهة الموبايل">Mobile layout</figcaption></figure>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title reveal tr" data-en="How it's built" data-ar="كيف انبنى">How it's built</h2>
+            <p class="section-sub reveal tr" data-en="A local-first system: it needs a single Windows server and no internet connection." data-ar="نظام محلي: بيكفيه سيرفر ويندوز واحد وما بيحتاج إنترنت.">A local-first system: it needs a single Windows server and no internet connection.</p>
+            <div class="arch reveal">
+                <div class="layer"><div class="k">01 · INTERFACE</div><h4 class="tr" data-en="What people use" data-ar="الواجهة">What people use</h4>
+                    <ul><li>React · Vite</li><li class="tr" data-en="Maps and 3D views in SVG" data-ar="الخرائط والمجسمات بـ SVG">Maps and 3D views in SVG</li><li class="tr" data-en="Right-to-left Arabic layout" data-ar="واجهة عربية من اليمين لليسار">Right-to-left Arabic layout</li></ul></div>
+                <div class="layer"><div class="k">02 · SYNC</div><h4 class="tr" data-en="Live updates" data-ar="المزامنة">Live updates</h4>
+                    <ul><li class="tr" data-en="Only changed records are sent" data-ar="بينبعت بس السجل يلي تغيّر">Only changed records are sent</li><li class="tr" data-en="Version check stops overwriting" data-ar="فحص النسخة بيمنع التعارض">Version check stops overwriting</li><li class="tr" data-en="Quiet refresh every 15 seconds" data-ar="تحديث هادئ كل 15 ثانية">Quiet refresh every 15 seconds</li></ul></div>
+                <div class="layer"><div class="k">03 · SERVER</div><h4 class="tr" data-en="Rules" data-ar="القواعد">Rules</h4>
+                    <ul><li>Django · Waitress</li><li class="tr" data-en="Every step checked on the server" data-ar="كل خطوة بتنفحص بالسيرفر">Every step checked on the server</li><li class="tr" data-en="Email notifications per step" data-ar="إشعارات إيميل لكل خطوة">Email notifications per step</li></ul></div>
+                <div class="layer"><div class="k">04 · DATA</div><h4 class="tr" data-en="Storage" data-ar="البيانات">Storage</h4>
+                    <ul><li>SQLite</li><li class="tr" data-en="Read-only stock from SQL Server" data-ar="رصيد المستودع قراءة فقط من SQL Server">Read-only stock from SQL Server</li><li class="tr" data-en="Backup before every update" data-ar="نسخة احتياطية قبل كل تحديث">Backup before every update</li></ul></div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title reveal tr" data-en="Details that matter" data-ar="تفاصيل بتفرق">Details that matter</h2>
+            <div class="grid3">
+                <div class="card reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11l2 2 3.5-3.5"/></svg></div>
+                    <h3 class="tr" data-en="Each role sees its own part" data-ar="كل دور بيشوف يلي بيخصّه">Each role sees its own part</h3>
+                    <p class="tr" data-en="The production manager never receives prices, the auditor can only read, and connection details reach the administrator alone. The server removes the data before sending it." data-ar="مدير الإنتاج ما بتوصله الأسعار أبداً، والمراقب المالي بيقرأ بس، وتفاصيل الاتصال لمدير النظام وحده. السيرفر بيشيل البيانات قبل ما يبعتها.">The production manager never receives prices, the auditor can only read, and connection details reach the administrator alone. The server removes the data before sending it.</p></div>
+                <div class="card reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+                    <h3 class="tr" data-en="Safe to change" data-ar="تعديل بأمان">Safe to change</h3>
+                    <p class="tr" data-en="If two people edit the same record, the second is told instead of overwriting the first. Deleting takes a database backup first." data-ar="إذا شخصين عدّلوا نفس السجل، التاني بيوصله تنبيه بدل ما يمسح شغل الأول. وقبل أي حذف بتنأخذ نسخة احتياطية.">If two people edit the same record, the second is told instead of overwriting the first. Deleting takes a database backup first.</p></div>
+                <div class="card reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
+                    <h3 class="tr" data-en="Easy to install" data-ar="تركيب سهل">Easy to install</h3>
+                    <p class="tr" data-en="Setup, updates and automatic start run from simple Windows scripts, and updates never touch existing data." data-ar="التركيب والتحديث والتشغيل التلقائي بملفات ويندوز بسيطة، والتحديث ما بيمس البيانات الموجودة.">Setup, updates and automatic start run from simple Windows scripts, and updates never touch existing data.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="cta reveal">
+                <h2 class="section-title tr" data-en="Try it as any of the roles" data-ar="جرّبه بأي دور بدك">Try it as any of the roles</h2>
+                <p class="section-sub tr" style="margin:0 auto 20px" data-en="The demo runs entirely in your browser. Nothing is sent anywhere, and you can reset it at any time." data-ar="الديمو بيشتغل كله بمتصفحك، ما بينبعت شي لأي مكان، وفيك ترجّعه للبداية بأي وقت.">The demo runs entirely in your browser. Nothing is sent anywhere, and you can reset it at any time.</p>
+                <a class="btn main" href="demo/index.html"><span class="tr" data-en="Open the live demo" data-ar="جرّب الديمو">Open the live demo</span></a>
+                <a class="btn" href="mailto:ammaralskaf56@gmail.com"><span class="tr" data-en="Get in touch" data-ar="تواصل معي">Get in touch</span></a>
+                <a class="btn" href="../../"><span class="tr" data-en="See more projects" data-ar="شوف مشاريع تانية">See more projects</span></a>
+            </div>
+        </div>
+    </section>
+
+    <footer>© Ammar Alskaf</footer>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot">
+        <button class="close" type="button" aria-label="Close">×</button>
+        <img alt="">
+    </div>
+
+    <script>
+        (function () {
+            var lang = 'en';
+            var btn = document.getElementById('lang-btn');
+            function apply(l) {
+                lang = l;
+                document.body.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+                document.documentElement.setAttribute('lang', l);
+                btn.textContent = l === 'ar' ? 'EN / English' : 'AR / العربية';
+                document.querySelectorAll('.tr').forEach(function (el) {
+                    var v = el.getAttribute('data-' + l);
+                    if (v !== null) el.innerHTML = v;
+                });
+                try { localStorage.setItem('si-lang', l); } catch (e) {}
+            }
+            btn.addEventListener('click', function () { apply(lang === 'en' ? 'ar' : 'en'); });
+            var saved = null;
+            try { saved = localStorage.getItem('si-lang'); } catch (e) {}
+            if (saved === 'ar' || (!saved && /^ar/i.test(navigator.language || ''))) apply('ar');
+
+            var lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
+            document.addEventListener('click', function (e) {
+                var t = e.target;
+                if (t.classList && t.classList.contains('zoom')) {
+                    lbImg.src = t.src; lbImg.alt = t.alt || '';
+                    lb.classList.add('open'); document.body.style.overflow = 'hidden';
+                } else if (lb.classList.contains('open') && t !== lbImg) {
+                    lb.classList.remove('open'); document.body.style.overflow = '';
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && lb.classList.contains('open')) { lb.classList.remove('open'); document.body.style.overflow = ''; }
+            });
+
+            var els = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+                }, { threshold: 0.12 });
+                els.forEach(function (el) { io.observe(el); });
+            } else { els.forEach(function (el) { el.classList.add('in'); }); }
+        })();
+    </script>
+</body>
+</html>
