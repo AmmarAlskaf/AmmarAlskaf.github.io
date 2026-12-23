@@ -227,6 +227,11 @@
     </script>
 </head>
 <body class="locked" dir="ltr">
+    <script>
+        // Coming back from a project page (…/#projects): skip the intro and open at the projects section
+        const returnToProjects = location.hash === '#projects';
+        if (returnToProjects) document.write('<style>#intro-wrapper { display: none !important; }</style>');
+    </script>
 
     <!-- Language Toggle -->
     <button class="lang-toggle hover-target" id="lang-btn" onclick="toggleLanguage()">AR / العربية</button>
@@ -458,7 +463,7 @@
         </section>
 
         <!-- 6. PORTFOLIO & PROJECTS -->
-        <section class="container reveal-scale">
+        <section class="container reveal-scale" id="projects">
             <h2 class="section-title tr" data-en="Analytical Projects & Dashboards" data-ar="المشاريع واللوحات التحليلية" style="text-align: center;">Analytical Projects & Dashboards</h2>
             <div class="grid">
                 
@@ -1002,6 +1007,29 @@
             });
         }
 
+        // --- RETURN FROM A PROJECT PAGE ---
+        function openAtProjects() {
+            // Project pages remember the visitor's language under this key
+            let lang = null;
+            try { lang = localStorage.getItem('si-lang'); } catch (e) {}
+            if (lang === null && /^ar/i.test(navigator.language || '')) lang = 'ar';
+            if (lang === 'ar' && currentLang === 'en') toggleLanguage();
+
+            document.getElementById('intro-wrapper').style.display = 'none';
+            forceShowContent();
+            document.querySelectorAll('.tech-pill').forEach(pill => { pill.style.opacity = '1'; pill.style.transform = 'translateY(0)'; });
+
+            // Stay on the section while images above it load, until the visitor scrolls
+            const section = document.getElementById('projects');
+            const goTo = () => section.scrollIntoView({ behavior: 'instant', block: 'start' });
+            goTo();
+            const keeper = new ResizeObserver(goTo);
+            keeper.observe(document.getElementById('total-content'));
+            const stop = () => keeper.disconnect();
+            ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, stop, { once: true, passive: true }));
+            setTimeout(stop, 8000);
+        }
+
         // --- EXPANDABLE DETAILS ---
         function toggleDetails(btn) {
             btn.classList.toggle('active');
@@ -1027,6 +1055,10 @@
 
             // --- 2. DATA DASHBOARD INTRO ANIMATION (SLOWED DOWN) ---
             const introWrapper = document.getElementById('intro-wrapper');
+
+            if (returnToProjects) {
+                openAtProjects();
+            } else {
             const kpiCerts = document.getElementById('kpi-cert');
             const kpiExp = document.getElementById('kpi-exp');
             const kpiDash = document.getElementById('kpi-dash');
@@ -1080,6 +1112,7 @@
                     }, 1300); 
                 } else { forceShowContent(); }
             }, totalIntroTime); 
+            }
 
             // EASTER EGG
             let secretCode = ['p', 'y', 't', 'h', 'o', 'n'];
